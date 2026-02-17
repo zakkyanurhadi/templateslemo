@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Navigation Debug Test</title>
+    <link rel="stylesheet" href="/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="/assets/css/demo.css" />
+    <style>
+      body {
+        padding: 20px;
+        font-family: Arial, sans-serif;
+      }
+      .debug-info {
+        background: #f0f0f0;
+        padding: 15px;
+        margin: 10px 0;
+        border-radius: 5px;
+      }
+      .debug-info h3 {
+        margin-top: 0;
+      }
+      .success {
+        color: green;
+      }
+      .error {
+        color: red;
+      }
+      .warning {
+        color: orange;
+      }
+      pre {
+        background: #fff;
+        padding: 10px;
+        overflow-x: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>🔍 Navigation Debug Test</h1>
+
+    <div class="debug-info">
+      <h3>Menu Element Status</h3>
+      <div id="element-check"></div>
+    </div>
+
+    <div class="debug-info">
+      <h3>Scripts Loaded</h3>
+      <div id="scripts-check"></div>
+    </div>
+
+    <div class="debug-info">
+      <h3>Navigation Content</h3>
+      <pre id="nav-content"></pre>
+    </div>
+
+    <div class="debug-info">
+      <h3>Menu Functionality Test</h3>
+      <div id="menu-test"></div>
+    </div>
+
+    <hr />
+
+    <h2>Actual Navigation</h2>
+    <aside
+      id="layout-menu"
+      class="layout-menu menu-vertical menu bg-menu-theme"
+      style="max-width: 300px"
+    ></aside>
+
+    <!-- Core JS -->
+    <script src="/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="/assets/vendor/libs/popper/popper.js"></script>
+    <script src="/assets/vendor/js/bootstrap.js"></script>
+    <script src="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="/assets/vendor/libs/hammer/hammer.js"></script>
+    <script src="/assets/vendor/libs/i18n/i18n.js"></script>
+    <script src="/assets/vendor/js/menu.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/nav.js"></script>
+
+    <script>
+      // Debug script
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          // Check element
+          const menuElement = document.getElementById("layout-menu");
+          const elementCheck = document.getElementById("element-check");
+
+          if (menuElement) {
+            elementCheck.innerHTML =
+              '<span class="success">✓ Element #layout-menu found</span>';
+            elementCheck.innerHTML +=
+              "<br>innerHTML length: " +
+              menuElement.innerHTML.length +
+              " characters";
+          } else {
+            elementCheck.innerHTML =
+              '<span class="error">✗ Element #layout-menu NOT found</span>';
+          }
+
+          // Check scripts
+          const scriptsCheck = document.getElementById("scripts-check");
+          let scriptsInfo = "";
+
+          scriptsInfo +=
+            "<div><strong>jQuery:</strong> " +
+            (typeof jQuery !== "undefined"
+              ? '<span class="success">✓ Loaded (v' +
+                jQuery.fn.jquery +
+                ")</span>"
+              : '<span class="error">✗ Not loaded</span>') +
+            "</div>";
+          scriptsInfo +=
+            "<div><strong>window.Menu:</strong> " +
+            (typeof window.Menu !== "undefined"
+              ? '<span class="success">✓ Available</span>'
+              : '<span class="error">✗ Not available</span>') +
+            "</div>";
+          scriptsInfo +=
+            "<div><strong>Bootstrap:</strong> " +
+            (typeof bootstrap !== "undefined"
+              ? '<span class="success">✓ Loaded</span>'
+              : '<span class="error">✗ Not loaded</span>') +
+            "</div>";
+
+          scriptsCheck.innerHTML = scriptsInfo;
+
+          // Show nav content (first 500 chars)
+          const navContent = document.getElementById("nav-content");
+          if (menuElement && menuElement.innerHTML) {
+            const content = menuElement.innerHTML.substring(0, 1000);
+            navContent.textContent = content + "\n... (truncated)";
+          } else {
+            navContent.textContent = "No content";
+          }
+
+          // Test menu functionality
+          const menuTest = document.getElementById("menu-test");
+          const manageProductItem = document.querySelector(
+            ".menu-item:has(.menu-toggle)",
+          );
+
+          if (manageProductItem) {
+            menuTest.innerHTML =
+              '<span class="success">✓ Found menu items with submenu</span>';
+
+            // Check if clicking works
+            const toggleLink = manageProductItem.querySelector(".menu-toggle");
+            if (toggleLink) {
+              menuTest.innerHTML +=
+                '<br><button onclick="testMenuClick()" class="btn btn-primary mt-2">Click to Test Menu Toggle</button>';
+              menuTest.innerHTML +=
+                '<div id="click-result" class="mt-2"></div>';
+            }
+          } else {
+            menuTest.innerHTML =
+              '<span class="warning">⚠ No menu items with submenu found</span>';
+          }
+
+          // Check for menu-sub visibility
+          const menuSubs = document.querySelectorAll(".menu-sub");
+          menuTest.innerHTML +=
+            '<br><div class="mt-2">Menu subs found: ' +
+            menuSubs.length +
+            "</div>";
+        }, 500);
+      });
+
+      function testMenuClick() {
+        const manageProductItem = document.querySelector(
+          ".menu-item:has(.menu-toggle)",
+        );
+        const toggleLink = manageProductItem.querySelector(".menu-toggle");
+        const resultDiv = document.getElementById("click-result");
+
+        if (toggleLink) {
+          // Simulate click
+          toggleLink.click();
+
+          setTimeout(function () {
+            const isOpen = manageProductItem.classList.contains("open");
+            const menuSub = manageProductItem.querySelector(".menu-sub");
+            const isVisible =
+              menuSub && window.getComputedStyle(menuSub).display !== "none";
+
+            resultDiv.innerHTML = "<strong>Click Result:</strong><br>";
+            resultDiv.innerHTML +=
+              'Item has "open" class: ' +
+              (isOpen
+                ? '<span class="success">Yes ✓</span>'
+                : '<span class="error">No ✗</span>') +
+              "<br>";
+            resultDiv.innerHTML +=
+              "Submenu visible: " +
+              (isVisible
+                ? '<span class="success">Yes ✓</span>'
+                : '<span class="error">No ✗</span>');
+          }, 100);
+        }
+      }
+    </script>
+  </body>
+</html>
